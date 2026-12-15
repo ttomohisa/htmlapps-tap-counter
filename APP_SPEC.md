@@ -6,7 +6,7 @@
 - **Version:** 1.0.4
 - **Purpose:** Replace simple tally-counter apps with an installation-free, smartphone-first multi-counter that works entirely in the browser.
 - **Primary users:** People counting visitors, inventory, repetitions, laps, events, observations, or any repeated item on a phone.
-- **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
+- **Release artifacts:** `dist/index.html` (also copied to `tap-counter.html`) and `dist/index.self-extract.html`
 
 ## 2. Core outcome
 
@@ -31,8 +31,9 @@ A user can create one or more named counters, increment them quickly with large 
 - Focus mode uses most of the screen as a +1 tap target.
 - Focus mode includes decrement, undo, lock/unlock, and exit controls.
 - Exiting Focus restores keyboard focus to that counter's current Focus launcher after rerendering, or an available Add control if the launcher is gone. A newer focus owner or active modal is not interrupted, and stale entry frames cannot focus a closed or superseded Focus view.
-- Lock mode prevents count changes until explicitly unlocked.
-- Global Undo restores the most recent increment, decrement, reset, add, edit, reorder, or delete action where practical.
+- While Focus is open, Tab and Shift+Tab cannot reach the covered header, dashboard, or footer, even when locked. Escape restores dashboard interaction and focus as described above.
+- Lock disables counting and Undo until the user unlocks or exits Focus.
+- Global Undo restores the most recent increment, decrement, reset, add, edit, reorder, or delete across all counters. The dashboard and Focus share the same 40-entry history.
 - Card-menu Move up / Move down swaps one counter with its immediate neighbor. Native disabled controls prevent moving past an edge; both are disabled with one counter.
 - The counter array is the single ordering source for cards, summaries, persistence, and Undo. Moves preserve counter fields and create exactly one Undo snapshot; invalid moves create none.
 - A move closes the menu, restores focus to that same counter’s menu control, and announces its current position.
@@ -42,11 +43,11 @@ A user can create one or more named counters, increment them quickly with large 
 - While a native modal dialog is open, the root page and body do not scroll; its existing inner body remains scrollable. Closing the modal restores normal dashboard scrolling without changing Focus mode's independent body lock.
 - Optional haptic feedback uses `navigator.vibrate()` only when supported and enabled; lack of support must not block counting.
 - Optional Screen Wake Lock is requested in Focus mode when supported and enabled; failure must be silent except for a non-blocking status message.
-- Copy summary always available; Web Share is progressive enhancement when supported.
-- Counts and preferences persist in localStorage.
+- Share sends a text summary (counter names and counts in display order, plus the total) to the system share sheet. Unavailable or failed sharing falls back to clipboard copy, except when the user cancels. A failed copy is reported.
+- Counts, preferences, and Undo history persist when `localStorage` is available.
 - Japanese and English UI in the same HTML.
 - Light-only editor/dashboard; Focus mode may use a high-contrast dark presentation surface for functional visibility.
-- No runtime network request.
+- The app makes no runtime network requests. Following the GitHub link is an explicit navigation outside the app.
 
 ## 5. Data and privacy
 
@@ -57,13 +58,14 @@ A user can create one or more named counters, increment them quickly with large 
 ## 6. UX decisions
 
 - Mobile-first from 320px upward.
-- The informational page footer is hidden at the existing 520px phone breakpoint and retained on wider screens; action controls and their content clearance remain unchanged.
-- The redundant hero heading is omitted at all widths. Above 520px the introduction retains its description and local-processing badge; at 520px or below the entire introduction remains hidden, leaving the counting controls visible.
-- Layout margins, padding and gaps use an 8px spacing scale (including 16px mobile and 24px desktop gutters), except browser-controlled safe-area insets. Counter and summary cards use subtle borders without elevated shadows.
+- Use the app name as the sole page heading in the header. Do not display a version badge or repeat the title above the counters. Keep the language, Settings, and Help controls accessible on both desktop and mobile.
+- Above 520px, show a short explanation, the local-processing indicator, and a footer with the version and a link to the GitHub repository. At 520px or below hide the introduction and footer, not the summary, actions, or save status.
+- The question-mark button opens “使い方と注意事項” / “How to use & notes”. End Help with an expandable “アプリ情報” / “About this app” section: app version, MIT license with full text, and build time in UTC. All remain available offline and on phones. Close with the close button, Escape, or a backdrop click.
+- Use an 8px spacing scale with 16px mobile and 24px desktop gutters, allowing safe-area insets. Counter cards have subtle borders without raised shadows. The totals are inline, not separate cards.
 - One-handed use is prioritized: primary tap target is large and increment feedback is immediate.
 - Multi-counter cards remain compact enough to scan at a glance.
 - Focus mode hides configuration and treats the screen as a physical tally counter.
-- Undo is always visible because accidental taps are common in tally use.
+- Undo is available in the dashboard toolbar and at the bottom of Focus.
 - Lock is explicit rather than gesture-based so users understand why counting stopped.
 - Haptics are optional because browser support is limited.
 
@@ -71,13 +73,13 @@ A user can create one or more named counters, increment them quickly with large 
 
 Current stable Chromium, Firefox, and Safari on desktop and mobile.
 
-Core counting, persistence, and Focus mode work via `file://`. Vibration and Screen Wake Lock are progressive enhancements and depend on browser/device support; Wake Lock may require HTTPS.
+Core counting and Focus mode work via `file://`. Persistence depends on browser storage for the specific page or file. The compressed wrapper requires `DecompressionStream`; use the readable HTML otherwise. Vibration and Screen Wake Lock are progressive enhancements and depend on browser/device support; Wake Lock may require HTTPS.
 
 ## 8. Accessibility
 
 - Visible focus indicators.
 - Every icon button has an accessible name.
-- Keyboard operation: Enter/Space increment focused cards; Focus mode supports Space/Enter increment, Minus decrement, U undo, L lock, Esc exit.
+- Keyboard operation: Enter/Space activate the focused button, incrementing only on a card’s main target or the Focus tap area. Focus also supports Minus to decrement, U to undo, L to toggle Lock, and Esc to exit.
 - Count changes are announced through an `aria-live` region without flooding announcements during rapid tapping.
 - Reduced-motion preference disables nonessential transitions.
 - Destructive actions use in-app confirmation dialogs.
@@ -86,6 +88,7 @@ Core counting, persistence, and Focus mode work via `file://`. Vibration and Scr
 
 - Both release HTML variants build successfully.
 - No unresolved placeholders or external runtime assets.
+- Both languages show version and UTC build time from the embedded metadata, plus the MIT license at the end of Help, with no version in the header. At 320px, users can scroll to the last line of Help without scrolling the background.
 - CSP contains `connect-src 'none'`.
 - Default counter works with one tap after first load.
 - Add, edit name/current value, reorder, increment, decrement, reset, delete, undo, lock, Focus mode, copy summary, and language switch work.
@@ -93,4 +96,5 @@ Core counting, persistence, and Focus mode work via `file://`. Vibration and Scr
 - State survives reload when localStorage is available; failed reads or writes display a visible storage warning.
 - A card's decrement/focus/menu controls never increment the counter accidentally.
 - Rapid tapping does not select text or zoom the page unexpectedly.
-- Japanese and English fit at 320px width without horizontal page overflow; 6–7 digit values fit cards and short landscape Focus views.
+- Japanese and English fit at 320px without horizontal page overflow. Five-digit values fit two-column cards at 351px, and values up to −999999 fit cards and short landscape Focus views.
+- A 40-character name without spaces must not obscure the menu close button, actions, or confirmation controls.

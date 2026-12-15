@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
+const config = require('../app.config.json');
+const license = fs.readFileSync(path.resolve('LICENSE'), 'utf8').trim().replace(/\r\n/g, '\n');
 const PHONE_WIDTH = 520;
 const HELP = "#helpButton", LANGUAGE = "#languageButton", CLOSE = "#helpClose";
 const artifacts = path.resolve('test-results/mobile-layout');
@@ -41,8 +43,8 @@ async function setFirstCounter(page,value) {
     throw new Error(`Edited count ${actual} != ${value}: ${JSON.stringify(details)}`);
   }
 }
-async function assertCountFits(page,label) {
-  const measurement=await page.locator('.counter-value').first().evaluate(el=>{
+async function assertCountFits(page,label,index=0) {
+  const measurement=await page.locator('.counter-value').nth(index).evaluate(el=>{
     const range=document.createRange();range.selectNodeContents(el);
     const text=range.getBoundingClientRect(),button=el.closest('button').getBoundingClientRect();
     return {left:text.left,right:text.right,buttonLeft:button.left,buttonRight:button.right};
@@ -66,6 +68,100 @@ async function exerciseFocusKeyboard(page,label){
   await page.locator('#focusExit').focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('#focusView').evaluate(el=>el.classList.contains('open')),false,label+': focused Exit Enter closes Focus');
 }
+async function checkShell(page, width, label) {
+  const header = page.locator('header');
+  assert.equal((await header.locator('h1').innerText()).trim(), 'Tap Counter', label + ': no version in the title');
+  assert.ok(await header.locator('h1').evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': app name fits');
+  assert.doesNotMatch(await header.innerText(), /\bv?\d+\.\d+\.\d+\b/, label + ': version moved out of the header');
+  const footer = page.locator('body > footer');
+  assert.equal(await footer.locator('a').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-tap-counter', label + ': repository link');
+  assert.match(await footer.textContent(), /MIT License/);
+  assert.equal(await footer.locator('#footerVersion').textContent(), 'v' + config.version);
+  if (width <= PHONE_WIDTH) {
+    for (const action of ['#settingsButton', HELP, '[data-action="focus"]', '[data-action="decrement"]']) {
+      const target = await page.locator(action).boundingBox();
+      assert.ok(target.width >= 44 && target.height >= 44, label + ': touch target ' + action);
+    }
+  }
+}
+
+async function checkAbout(page, body, language, label) {
+  const about = body.locator(':scope > details:last-child');
+  const summary = about.locator(':scope > summary');
+  assert.equal((await summary.innerText()).trim(), language === 'ja' ? 'アプリ情報' : 'About this app');
+  assert.ok(await summary.locator('.about-icon[aria-hidden="true"]').isVisible(), label + ': About icon');
+  // A key-generated click at (0, 0) must not be mistaken for a click outside the modal.
+  await summary.press('Enter');
+  assert.ok(await about.locator('#buildVersion').isVisible(), label + ': Enter opens About inside Help');
+  assert.equal(await about.locator('#buildVersion').innerText(), config.version);
+  assert.match(await about.locator('.about-list').innerText(), /MIT License/);
+  const manifest = JSON.parse(await page.locator('#buildManifest').textContent());
+  const utc = new Date(manifest.generatedAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  assert.equal(await about.locator('#builtAt').innerText(), utc);
+  await about.locator('.license-details > summary').press('Space');
+  const text = about.locator('#appLicenseText');
+  assert.ok(await text.isVisible(), label + ': Space opens the license inside Help');
+  assert.equal((await text.innerText()).trim().replace(/\r\n/g, '\n'), license);
+  await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const tail = await text.boundingBox(), dialog = await page.locator('#helpDialog').boundingBox();
+  assert.ok(tail.y + tail.height <= dialog.y + dialog.height + 1, label + ': license end reachable');
+  assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': expanded Help width');
+}
+
+async function checkLockAndUndo(page, label) {
+  const launcher = page.locator('[data-action="focus"]').first();
+  await launcher.press('Enter');
+  await page.waitForFunction(() => document.activeElement.id === 'focusTap');
+  await page.keyboard.press('Space');
+  const count = '4';
+  assert.equal(await page.locator('#focusCount').innerText(), count, label + ': focused Space increments once');
+  await page.keyboard.press('l');
+  assert.ok(await page.locator('#focusTap').isDisabled());
+  // Previously Shift+Tab from Exit reached Reset all and Undo behind the locked screen.
+  for (const [origin, key] of [['#focusExit', 'Shift+Tab'], ['#focusLock', 'Tab']]) {
+    await page.locator(origin).focus();
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press(key);
+      assert.ok(await page.evaluate(() => !document.activeElement.closest('header, main, footer')),
+        label + ': locked Focus must not expose background controls via ' + key);
+    }
+  }
+  await page.locator('#focusLock').focus();
+  await page.keyboard.press('u');
+  await page.keyboard.press('-');
+  assert.equal(await page.locator('#focusCount').innerText(), count);
+  await page.keyboard.press('Escape');
+  assert.ok(await launcher.evaluate(el => el === document.activeElement), label + ': return to the original launcher');
+  await page.locator('[data-action="menu"]').first().click();
+  await page.locator('#resetAction').click();
+  assert.ok(await page.locator('#appConfirmCancel').evaluate(el => el === document.activeElement));
+  await page.locator('#appConfirmOk').click();
+  assert.equal(await page.locator('.counter-value').first().innerText(), '0');
+  await page.reload();
+  await page.locator('#undoButton').click();
+  assert.equal(await page.locator('.counter-value').first().innerText(), count, label + ': Undo reset after reload');
+}
+
+async function checkLongName(page, label) {
+  const name = 'W'.repeat(40);
+  await setFirstCounter(page, -9999);
+  await page.locator('#addButton').click();
+  await page.locator('#counterName').fill(name);
+  await page.locator('#initialCount').fill('99999');
+  await page.locator('#counterSaveButton').click();
+  await assertCountFits(page, label + ': two-column negative value');
+  await assertCountFits(page, label + ': two-column five-digit value', 1);
+  await page.locator('[data-action="menu"]').nth(1).click();
+  assert.ok(await page.locator('#actionDialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+    label + ': a long name must not push the action menu out of view');
+  await page.locator('#resetAction').click();
+  assert.ok((await page.locator('#appConfirmMessage').innerText()).includes(name));
+  assert.ok(await page.locator('#appConfirmDialog .dialog-body').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+    label + ': long name wraps in confirmation');
+  await page.locator('#appConfirmCancel').click();
+  assert.equal(await page.locator('.counter-value').nth(1).innerText(), '99999');
+}
+
 async function main() {
   fs.mkdirSync(artifacts, {recursive:true});
   const browser = await chromium.launch();
@@ -90,6 +186,7 @@ async function main() {
         await page.locator(HELP).waitFor();
         if (await page.locator('html').getAttribute('lang') !== language) await page.locator(LANGUAGE).click();
         assert.equal((await page.locator('[data-i18n="localOnly"]').textContent()).trim(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label + ': privacy wording');
+        await checkShell(page, width, label);
         assert.equal(await page.locator('body > footer').isVisible(), width > PHONE_WIDTH, label + ': informational footer breakpoint');
         assert.equal(await page.locator('.page-intro h2').count(),0,label + ': hero title is removed at all sizes');
         for (const selector of ['.page-intro', '.page-intro p', '.privacy-badge']) {
@@ -140,10 +237,7 @@ async function main() {
         await page.locator(HELP).click();
         const body = page.locator('#helpDialog .dialog-body');
         await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-        const finalItem = page.locator('#helpDialog .dialog-body p:visible, #helpDialog .dialog-body li:visible').last();
-        const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
-        assert.ok(finalBox && bodyBox && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help guidance reachable');
-        assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');
+        await checkAbout(page, body, language, label);
         const header = await page.locator('#helpDialog .dialog-head, #helpDialog .dialog-header').boundingBox();
         assert.ok(header && header.y >= 0 && header.y + header.height <= height, label + ': Help header visible');
         const beforeScroll = await page.evaluate(() => scrollY);
@@ -156,6 +250,11 @@ async function main() {
         await page.locator(HELP).click();
         await page.locator('#helpDialog').locator(CLOSE).first().click();
         assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': Help reopens and closes');
+        await page.locator(HELP).click();
+        await page.mouse.click(2, 2);
+        assert.ok(await page.locator('#helpDialog').isHidden(), label + ': backdrop closes Help');
+        if ([1360, 320].includes(width) || file.includes('self-extract')) await checkLockAndUndo(page, label);
+        if ([320, 351].includes(width) || height === 252) await checkLongName(page, label);
         if(file==='dist/index.html'){
           for(const value of [999999,-999999]){await setFirstCounter(page,value);await assertCountFits(page,label+' '+value);}
           if(width===393&&height===252){

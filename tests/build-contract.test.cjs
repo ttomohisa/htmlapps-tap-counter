@@ -21,10 +21,11 @@ test('Pages build installs the same Node version as build and preview gates', ()
   }
 });
 
-test('patch version is synchronized in config, specification, and source fallback', () => {
-  assert.equal(JSON.parse(read('app.config.json')).version, '1.0.4');
-  assert.match(read('APP_SPEC.md'), /\*\*Version:\*\* 1\.0\.4/);
-  assert.match(read('src/index.template.html'), /config\.version\|\|'1\.0\.4'/);
-  assert.match(read('src/index.template.html'), /id="versionBadge">v1\.0\.4<\/span>/);
-  assert.match(read('CHANGELOG.md'), /## 1\.0\.4/);
+test('the configured patch version matches the specification and changelog, not a header badge', () => {
+  const { version } = JSON.parse(read('app.config.json'));
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  assert.ok(read('APP_SPEC.md').includes(`**Version:** ${version}\n`));
+  assert.ok(read('CHANGELOG.md').split('\n').some(line => line === `## ${version}` || line.startsWith(`## ${version} `)));
+  const header = read('src/index.template.html').match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0];
+  assert.doesNotMatch(header, /versionBadge|\bv?\d+\.\d+\.\d+\b/);
 });

@@ -92,7 +92,9 @@ function boot(saved, { storageFails = false, language = 'en', deferFrames = fals
     return attr && Object.hasOwn(el.dataset, attr[1].replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
   });
   document.querySelector = selector => selector === 'dialog:modal' ? all.find(el => el.tagName === 'dialog' && el.open && el.modal) || null : null;
-  nodes.get('appConfig').textContent = '{"version":"test"}';
+  // Non-release values catch stale hardcoded version or timestamp fallbacks.
+  nodes.get('appConfig').textContent = '{"version":"7.8.9"}';
+  nodes.get('buildManifest').textContent = '{"generatedAt":"2026-05-18T07:08:09.1234567+00:00"}';
   const context = vm.createContext({ document, navigator: { language, ...(wakeLock ? { wakeLock } : {}) }, HTMLElement: Element, HTMLInputElement: InputElement,
     localStorage: { getItem: () => {if(storageReadFails)throw Error('Storage read unavailable');return stored}, setItem: (key, value) => { if (storageFails) throw Error('Storage unavailable'); stored = value; } },
     Date: class extends Date { static now() { return ++now; } },

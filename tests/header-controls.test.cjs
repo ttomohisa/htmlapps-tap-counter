@@ -56,3 +56,29 @@ test('Help title is localized on initial load in each language', () => {
     assert.equal(app.el('helpButton').title, expected[language].help);
   }
 });
+
+test('About and the desktop footer use the build metadata through language changes', () => {
+  const app = boot(undefined, { language: 'ja' });
+  for (const label of ['アプリ情報', 'About this app']) {
+    app.el('helpButton').dispatch('click');
+    assert.equal(app.translated('buildInfo'), label);
+    assert.equal(app.el('buildVersion').textContent, '7.8.9');
+    assert.equal(app.el('builtAt').textContent, '2026-05-18 07:08 UTC');
+    assert.equal(app.el('footerVersion').textContent, 'v7.8.9');
+    closeButton(app).dispatch('click');
+    app.el('languageButton').dispatch('click');
+  }
+});
+
+test('the English summary tracks a single counter, an addition, and Undo', () => {
+  const app = boot(undefined, { language: 'en' });
+  assert.equal(app.translated('countersLabel'), 'Counter');
+  app.el('addButton').dispatch('click');
+  app.el('counterName').value = 'Second';
+  app.submit();
+  assert.equal(app.translated('countersLabel'), 'Counters');
+  app.undo();
+  assert.equal(app.translated('countersLabel'), 'Counter');
+  app.el('languageButton').dispatch('click');
+  assert.equal(app.translated('countersLabel'), 'カウンター');
+});

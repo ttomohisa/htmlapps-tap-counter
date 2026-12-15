@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Move the version out of the header. Show the version, MIT license, and UTC build time at the end of Help in Japanese and English.
+- Shorten the desktop introduction and update the footer. Keep the introduction, local-processing label, and footer hidden on phones.
+- Keep keyboard focus off the covered dashboard, header, and footer in Focus mode so that Shift+Tab cannot reach Undo while locked.
+- Fit five-digit counts on narrow two-column cards and keep menu and confirmation controls reachable with long, unbroken names.
+- Refresh the desktop and phone screenshots in both READMEs and clarify how to use each HTML file offline.
+
 ## 1.0.4 - 2026-11-20
 
 - Align layout padding, margins and gaps to 8px increments and make cards flatter, more compact and visually quieter.
