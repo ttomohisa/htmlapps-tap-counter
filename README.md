@@ -16,7 +16,7 @@ No installation or account is required. Tap Counter keeps your counts in the bro
 
 [![Desktop dashboard with three counters and their total](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-tap-counter/)
 
-On a phone, **Add**, **Undo**, and **Share** sit above the counters.
+On a phone, **Add**, **Undo**, and **Share** sit above the counters. On narrow screens, **Undo** shows just the curved arrow.
 
 [![Mobile dashboard with three counters and the Add counter tile](assets/screenshot-mobile-en.png)](https://ttomohisa.github.io/htmlapps-tap-counter/)
 
@@ -42,7 +42,7 @@ Select **?** in the header. At the end of **How to use & notes**, expand **About
 
 1. Open [`dist/index.html`](dist/index.html) on GitHub and choose **Download raw file**. Saving the GitHub page itself will not save the app.
 2. Open the downloaded file in a browser. Counting and Focus work offline. The root [`tap-counter.html`](tap-counter.html) is the same app.
-3. To resume, reopen the same file in the same browser. Storage for local files depends on the browser. If you see a save warning, record your counts before closing the page.
+3. To resume, reopen the same file in the same browser. Storage for local files depends on the browser. If you see a save warning, record your counts before reloading or closing the page.
 
 The smaller [`dist/index.self-extract.html`](dist/index.self-extract.html) unpacks the same app in memory. If your browser lacks `DecompressionStream`, use `index.html` instead. See [Offline verification](VERIFY_OFFLINE.md).
 
@@ -76,7 +76,7 @@ Focus mode hides configuration and other counters so the phone behaves more like
 
 When you leave Focus, keyboard focus normally returns to the same card’s **Focus** button. If Undo removed that card, focus returns to **Add** instead.
 
-Turn on **Keep screen awake in Focus** in Settings to request Screen Wake Lock on supported devices.
+**Keep screen awake in Focus** is on by default in Settings. It requests Screen Wake Lock on supported devices.
 
 ### Keyboard shortcuts
 
@@ -97,13 +97,15 @@ This repository includes a workflow that builds and verifies the standalone HTML
 1. Push the repository to GitHub as `htmlapps-tap-counter`.
 2. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
 3. Push to `main`, or manually run **Deploy GitHub Pages** from the Actions tab.
-4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-tap-counter/`.
+4. After deployment, find the published URL under **Settings → Pages**.
 
 Each push to `main` runs `scripts/check-repository.ps1`, regenerates `dist/index.html` and the self-extracting build, verifies them, and then deploys the `dist` directory.
 
 ## Tags and GitHub Releases after merge
 
-A push to `main`, including a merge, starts [Publish GitHub Release](.github/workflows/release.yml). After the build and tests pass, the workflow creates a tag for the version in `app.config.json` and publishes `index.html` and `index.self-extract.html` if the release does not already exist. If only the tag exists, it must point to the same commit.
+[Publish GitHub Release](.github/workflows/release.yml) publishes only from `main` in `ttomohisa/htmlapps-tap-counter`. Each push to that branch, including a merge, starts the workflow. After the build and tests pass, the workflow creates a tag for the version in `app.config.json` and publishes `index.html` and `index.self-extract.html` if the release does not already exist. If only the tag exists, it must point to the same commit.
+
+Reruns check the tag, publication status, and both HTML assets. A draft or a missing asset fails the check.
 
 An existing release is not replaced. Update the version before merging a release PR. The [latest release](https://github.com/ttomohisa/htmlapps-tap-counter/releases/latest) can therefore differ from the Pages demo.
 
@@ -178,6 +180,8 @@ The hosted demo loads the HTML from GitHub Pages. The GitHub link in the desktop
 
 - Clearing site data removes saved counters and Undo history. The web demo and local files do not share storage.
 - Private browsing modes may remove stored data sooner than normal browser sessions.
+- Use one tab per page or file. If Tap Counter detects a change saved in another tab, it stops saving to avoid overwriting that change. Note your unsaved counts before reloading.
+- If the app cannot read the saved data correctly, it leaves the original record untouched. You can keep counting, but the changes will not be saved.
 - Vibration feedback is not available on every browser, OS, or device.
 - Screen Wake Lock is available only in supporting browsers and may require HTTPS.
 - Web Share and clipboard access depend on browser support and permission restrictions.

@@ -31,3 +31,21 @@ test('release validates SemVer, tests the HTML build, and attaches both standalo
   assert.match(source, /--generate-notes/);
   assert.match(source, /\$GITHUB_REPOSITORY/);
 });
+
+test('only the upstream main branch can publish, including manual dispatches', () => {
+  const [triggers] = source.split('permissions:');
+  assert.doesNotMatch(triggers, /pull_request(?:_target)?:/);
+  assert.match(source, /\n  release:\s*\n    if: github\.repository == 'ttomohisa\/htmlapps-tap-counter' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(source, /ref: \$\{\{ github\.sha \}\}/);
+  assert.match(source, /TARGET_SHA: \$\{\{ github\.sha \}\}/);
+});
+
+test('an existing release must be published, complete, and still match its tag', () => {
+  assert.match(source, /git\/matching-refs\/tags\/\$TAG/);
+  assert.match(source, /\.ref == \$ref/);
+  assert.match(source, /\.isDraft == false/);
+  assert.match(source, /\.isPrerelease == false/);
+  assert.match(source, /\.state == "uploaded" and \.size > 0/);
+  assert.match(source, /index\("index\.html"\) != null and index\("index\.self-extract\.html"\) != null/);
+  assert.match(source, /\.targetCommitish == \$sha/);
+});

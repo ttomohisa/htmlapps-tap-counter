@@ -160,6 +160,57 @@ async function checkLongName(page, label) {
     label + ': long name wraps in confirmation');
   await page.locator('#appConfirmCancel').click();
   assert.equal(await page.locator('.counter-value').nth(1).innerText(), '99999');
+  await page.locator('.card-menu').nth(1).click();
+  await page.locator('#renameAction').click();
+  await page.locator('#initialCount').fill('-999999');
+  await page.locator('#counterSaveButton').click();
+  await page.locator('[data-action="focus"]').nth(1).click();
+  const geometry = await page.locator('#focusView').evaluate(view => {
+    const count = view.querySelector('#focusCount'), text = document.createRange();
+    text.selectNodeContents(count);
+    const digits = text.getBoundingClientRect();
+    const lock = view.querySelector('#focusLock').getBoundingClientRect();
+    return { left: digits.left, right: digits.right, lock: lock.right, width: innerWidth, scroll: view.scrollWidth };
+  });
+  assert.ok(geometry.left >= -1 && Math.max(geometry.right, geometry.lock, geometry.scroll) <= geometry.width + 1,
+    label + ': long names must not displace digits or Lock: ' + JSON.stringify(geometry));
+  await page.locator('#focusLock').click();
+  assert.ok(await page.locator('#focusTap').isDisabled());
+  await page.locator('#focusExit').click();
+  assert.equal(await page.locator('.counter-burst').nth(1).getAttribute('aria-hidden'), 'true');
+  assert.equal(await page.locator('#focusPlus').getAttribute('aria-hidden'), 'true');
+}
+
+async function checkStaleTab(page, label) {
+  const other = await page.context().newPage();
+  const storage = p => p.evaluate(() => localStorage.getItem('tap-counter:v1'));
+  try {
+    await other.goto(page.url());
+    await other.locator('.counter-main').first().waitFor();
+    const start = await storage(page);
+    assert.equal(await storage(other), start);
+    await page.locator('#addButton').click();
+    await page.locator('#counterName').fill('Vehicles');
+    await page.locator('#initialCount').fill('17');
+    await page.locator('#counterSaveButton').click();
+    await page.locator('.counter-main').first().click();
+    const latest = await storage(page);
+    assert.notEqual(latest, start);
+    assert.equal(await storage(other), latest);
+    await other.locator('#languageButton').click();
+    assert.equal(await storage(page), latest, label + ': a stale preference must not discard counters or history');
+    assert.match(await other.locator('#saveStatus').innerText(), /再読み込み|reload/i);
+    await other.locator('[data-action="focus"]').first().click();
+    await other.locator('#focusTap').click();
+    assert.match(await other.locator('#focusMeta').innerText(), /未保存|unsaved/i);
+    assert.equal(await storage(page), latest, label + ': stale Focus must not overwrite newer data');
+    await other.reload();
+    await other.locator('.counter-main').first().waitFor();
+    assert.equal(await other.locator('.counter-name').last().innerText(), 'Vehicles');
+    assert.equal(await other.locator('.counter-value').last().innerText(), '17');
+    assert.equal(await storage(other), latest);
+    assert.equal(await other.locator('#saveStatus.storage-warning').count(), 0);
+  } finally { await other.close(); }
 }
 
 async function main() {
@@ -271,6 +322,7 @@ async function main() {
           }
           if(width===320||(width===393&&height===252))await exerciseFocusKeyboard(page,label);
         }
+        if (file==='dist/index.html' && width===1360) await checkStaleTab(page, label);
         assert.deepEqual(errors, [], label + ': console errors');
         assert.deepEqual(requests, [], label + ': no external runtime requests');
         console.log('PASS ' + label);

@@ -1,11 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.0.5 - 2026-12-15
 
 - Move the version out of the header. Show the version, MIT license, and UTC build time at the end of Help in Japanese and English.
 - Shorten the desktop introduction and update the footer. Keep the introduction, local-processing label, and footer hidden on phones.
 - Keep keyboard focus off the covered dashboard, header, and footer in Focus mode so that Shift+Tab cannot reach Undo while locked.
-- Fit five-digit counts on narrow two-column cards and keep menu and confirmation controls reachable with long, unbroken names.
+- Fit five-digit counts on narrow two-column cards and keep Focus, menu and confirmation controls reachable with long, unbroken names.
+- Prevent held Lock shortcuts from immediately unlocking Focus, and show +1 only when the count can increase.
+- Keep a quick second edit from becoming an added counter, reject blank names inside the form, and preserve literal names in confirmations. Keep the replacement counter’s name when reordered.
+- Block stale saves when another tab has already changed the stored record. Keep readable counts in memory without overwriting malformed data.
+- Limit automated publication to the upstream main branch and verify the release tag and both HTML assets.
 - Refresh the desktop and phone screenshots in both READMEs and clarify how to use each HTML file offline.
 
 ## 1.0.4 - 2026-11-20

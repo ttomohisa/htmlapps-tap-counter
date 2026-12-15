@@ -16,7 +16,7 @@
 
 [![カウンター3つと合計を表示したPCの一覧画面](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-tap-counter/)
 
-スマートフォンでは、カウンターの上に「追加」「元に戻す」「共有」が並びます。
+スマートフォンでは、カウンターの上に「追加」「元に戻す」「共有」が並びます。画面が狭いときは「元に戻す」が矢印だけの表示になります。
 
 [![カウンター3つと追加ボタンを表示したスマートフォンの一覧画面](assets/screenshot-mobile.png)](https://ttomohisa.github.io/htmlapps-tap-counter/)
 
@@ -42,7 +42,7 @@
 
 1. GitHubで [`dist/index.html`](dist/index.html) を開き、**Download raw file** を選びます。ブラウザーの「ページを保存」では、アプリではなくGitHubの画面が保存されます。
 2. 保存したHTMLをブラウザーで開くと、オフラインでもカウントや集中モードを使えます。リポジトリ直下の [`tap-counter.html`](tap-counter.html) も同じ内容です。
-3. 続きから使うには、同じブラウザーで同じファイルを開きます。ブラウザーによっては記録を保存できません。保存の警告が出たら、閉じる前に数値を控えてください。
+3. 続きから使うには、同じブラウザーで同じファイルを開きます。ブラウザーによっては記録を保存できません。保存の警告が出たら、再読み込みや終了の前に数値を控えてください。
 
 容量の小さい[自己展開版](dist/index.self-extract.html)は、開くとブラウザー内で通常版を展開します。`DecompressionStream` に対応していないブラウザーでは通常版の `index.html` を使ってください。[オフライン動作の確認手順（英語）](VERIFY_OFFLINE.md)
 
@@ -76,7 +76,7 @@
 
 集中モードを終了すると、キーボードのフォーカスは元のカードの「集中」に戻ります。「元に戻す」でそのカードが消えた場合は「追加」に戻ります。
 
-対応環境では、設定の「集中モードで画面を消さない」で画面のスリープを防げます。
+設定の「集中モードで画面を消さない」は初期設定でオンです。対応環境では、集中モード中のスリープを防ぎます。
 
 ### キーボード操作
 
@@ -97,13 +97,15 @@
 1. リポジトリ名を `htmlapps-tap-counter` としてGitHubへプッシュします。
 2. **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選択します。
 3. `main` ブランチへプッシュするか、Actions画面から **Deploy GitHub Pages** を手動実行します。
-4. ビルド成功後、`https://ttomohisa.github.io/htmlapps-tap-counter/` で公開されます。
+4. デプロイが完了したら、**Settings → Pages** で公開先のURLを確認します。
 
 `main` へのプッシュ時には `scripts/check-repository.ps1` が実行され、`dist/index.html` と自己展開版を再生成してから公開します。
 
 ## マージ後のタグとGitHub Release
 
-PRのマージなどで `main` にプッシュすると、[Publish GitHub Release](.github/workflows/release.yml) が実行されます。`app.config.json` のバージョンに対応するReleaseがなければ、ビルドとテストの成功後にタグとReleaseを作成し、`index.html` と `index.self-extract.html` を添付します。タグだけがある場合は、同じコミットを指すときに限りReleaseを作成します。
+[Publish GitHub Release](.github/workflows/release.yml) が公開するのは `ttomohisa/htmlapps-tap-counter` の `main` だけです。PRのマージを含むプッシュで実行されます。`app.config.json` のバージョンに対応するReleaseがなければ、ビルドとテストの成功後にタグとReleaseを作成し、`index.html` と `index.self-extract.html` を添付します。タグだけがある場合は、同じコミットを指すときに限りReleaseを作成します。
+
+再実行時もタグと公開状態、HTML 2件を確認します。下書きのまま、または添付ファイルが不足している場合はエラーになります。
 
 同じバージョンのReleaseは上書きしないため、[最新のRelease](https://github.com/ttomohisa/htmlapps-tap-counter/releases/latest) とPagesの内容が異なる場合があります。リリースするPRではマージ前にバージョンを更新してください。
 
@@ -178,6 +180,8 @@ Tap Counterはカウント処理をブラウザー内だけで行います。
 
 - サイトデータを削除するとカウンターと履歴が消えます。Web版とローカルファイルの保存先は別です。
 - プライベートブラウジングなどでは、保存内容が通常より早く削除される場合があります。
+- 同じページやファイルは1つのタブで使ってください。別のタブでの変更を検出すると、上書きを防ぐために保存を停止します。未保存の数値を控えてから再読み込みしてください。
+- 保存データを正しく読み込めなかった場合は、元の記録を上書きしません。そのまま数えられますが、変更は保存されません。
 - 振動フィードバックはブラウザー・OS・端末によって利用できない場合があります。
 - Screen Wake Lockは対応ブラウザーのみ利用でき、HTTPSが必要になる場合があります。
 - Web Shareやクリップボードへのコピーはブラウザーの対応状況や権限制限の影響を受けます。

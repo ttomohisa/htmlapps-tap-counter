@@ -115,6 +115,7 @@ function boot(saved, { storageFails = false, language = 'en', deferFrames = fals
     flushFrames() { for (const fn of frames.splice(0)) fn(); },
     flushTimers() { for (const [id, fn] of [...timers]) { timers.delete(id); fn(); } },
     stored: () => stored && JSON.parse(stored),
+    replaceStored: value => { stored = value === null ? null : JSON.stringify(value); },
     edit(id = 'a', name = 'Apples', count = '7') { context.app.openCounterDialog(id); nodes.get('counterName').value = name; nodes.get('initialCount').value = count; this.submit(); },
     undo() { nodes.get('undoButton').dispatch('click'); },
     cancel() { all.find(el => el.dataset.closeDialog === 'counterDialog').dispatch('click'); },

@@ -3,7 +3,7 @@
 ## 1. Product identity
 
 - **Name:** Tap Counter
-- **Version:** 1.0.4
+- **Version:** 1.0.5
 - **Purpose:** Replace simple tally-counter apps with an installation-free, smartphone-first multi-counter that works entirely in the browser.
 - **Primary users:** People counting visitors, inventory, repetitions, laps, events, observations, or any repeated item on a phone.
 - **Release artifacts:** `dist/index.html` (also copied to `tap-counter.html`) and `dist/index.self-extract.html`
@@ -37,14 +37,14 @@ A user can create one or more named counters, increment them quickly with large 
 - Card-menu Move up / Move down swaps one counter with its immediate neighbor. Native disabled controls prevent moving past an edge; both are disabled with one counter.
 - The counter array is the single ordering source for cards, summaries, persistence, and Undo. Moves preserve counter fields and create exactly one Undo snapshot; invalid moves create none.
 - A move closes the menu, restores focus to that same counter’s menu control, and announces its current position.
-- The initial unnamed default counter retains its localized “Counter 1” identity after moves, reloads, and language changes without changing stored names or schema.
+- An unnamed default counter, including the replacement after deleting the last counter, retains its localized “Counter 1” identity after moves, reloads, and language changes without changing stored names or schema.
 - Per-counter nonzero reset and delete use the reusable in-app confirmation pattern. Resetting an already-zero counter is a no-op without confirmation, timestamp changes, saves, or Undo history.
 - Add / edit UI uses native `<dialog>` with mobile bottom-sheet behavior.
 - While a native modal dialog is open, the root page and body do not scroll; its existing inner body remains scrollable. Closing the modal restores normal dashboard scrolling without changing Focus mode's independent body lock.
 - Optional haptic feedback uses `navigator.vibrate()` only when supported and enabled; lack of support must not block counting.
 - Optional Screen Wake Lock is requested in Focus mode when supported and enabled; failure must be silent except for a non-blocking status message.
 - Share sends a text summary (counter names and counts in display order, plus the total) to the system share sheet. Unavailable or failed sharing falls back to clipboard copy, except when the user cancels. A failed copy is reported.
-- Counts, preferences, and Undo history persist when `localStorage` is available.
+- Counts, preferences, and Undo history persist when `localStorage` is available. If the initial record cannot be read or the saved record has changed in another tab, warn the user and do not overwrite it. Tabs are not synchronized.
 - Japanese and English UI in the same HTML.
 - Light-only editor/dashboard; Focus mode may use a high-contrast dark presentation surface for functional visibility.
 - The app makes no runtime network requests. Following the GitHub link is an explicit navigation outside the app.
@@ -97,4 +97,4 @@ Core counting and Focus mode work via `file://`. Persistence depends on browser 
 - A card's decrement/focus/menu controls never increment the counter accidentally.
 - Rapid tapping does not select text or zoom the page unexpectedly.
 - Japanese and English fit at 320px without horizontal page overflow. Five-digit values fit two-column cards at 351px, and values up to −999999 fit cards and short landscape Focus views.
-- A 40-character name without spaces must not obscure the menu close button, actions, or confirmation controls.
+- A 40-character name without spaces must not obscure the menu close button, actions, confirmation controls, or the count and Lock button in Focus.

@@ -35,7 +35,7 @@ The Edit counter dialog preloads the current name and value. A validated name/va
 
 Before a mutating action, the current counter array is copied into a bounded undo stack. Undo restores the previous snapshot. The dashboard and Focus share the last 40 snapshots.
 
-The array order is also the dashboard and summary order. Menu moves swap immediate neighbors after one existing Undo snapshot, without changing IDs, names, counts, or timestamps. Persistence and Undo need no new fields. The initial `default` ID with an empty stored name resolves to the localized “Counter 1” regardless of position. After rerendering a move, focus is restored by counter ID to its new menu button; the delayed announcement resolves the current position so an immediate Undo cannot announce a discarded position.
+The array order is also the dashboard and summary order. Menu moves swap immediate neighbors after one existing Undo snapshot, without changing IDs, names, counts, or timestamps. Persistence and Undo need no new fields. An unnamed initial counter or its unnamed replacement after deleting the last counter resolves to the localized “Counter 1” regardless of position. After rerendering a move, focus is restored by counter ID to its new menu button; the delayed announcement resolves the current position so an immediate Undo cannot announce a discarded position.
 
 Per-counter reset checks for zero before requesting confirmation. A no-op reset preserves timestamps, storage, and the last meaningful Undo snapshot. Nonzero resets retain confirmation and one Undo.
 
@@ -50,7 +50,9 @@ Focus mode updates only its visible count and summary state during rapid tapping
 
 ## Persistence
 
-Counters, preferences, and bounded undo history are serialized to localStorage when available. Storage failure is tolerated; the current session remains usable.
+Counters, preferences, and bounded undo history are serialized to localStorage when available. The saved record is compared with its last read or successful write before each save, including preference changes. If it differs, the current tab stops writing and warns the user to note unsaved counts before reloading. This is a stale-write check, not atomic locking or cross-tab synchronization.
+
+A failed initial read or malformed record also prevents overwriting the original data. The app retains usable counts in memory and skips incomplete Undo snapshots. A normal write failure can be retried on the next change. A warning appears on the dashboard and in Focus when changes cannot be saved.
 
 ## Build placeholders
 

@@ -46,6 +46,7 @@ jobs:
             dist/index.self-extract.html
           if-no-files-found: error
   release:
+    if: github.repository == 'ttomohisa/htmlapps-tap-counter' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -67,24 +68,37 @@ jobs:
           test -s release-assets/index.html
           test -s release-assets/index.self-extract.html
 
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; nothing to publish."
-            exit 0
-          fi
+          # A failed lookup must not be treated as an unused tag or release.
+          tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" |
+            jq -r --arg ref "refs/tags/$TAG" '.[] | select(.ref == $ref) | .object.sha')
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -r --arg tag "$TAG" '.[] | select(.tag_name == $tag) | .id')
 
-          # If a tag exists without a release, do not silently publish another commit under it.
-          if tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null); then
-            if [ "$tag_sha" != "$TARGET_SHA" ]; then
+          if [ -z "$existing" ]; then
+            if [ -n "$tag_sha" ] && [ "$tag_sha" != "$TARGET_SHA" ]; then
               echo "::error::Existing $TAG points to $tag_sha, not $TARGET_SHA."
               exit 1
             fi
-            echo "Existing tag $TAG matches the commit; completing its release."
+            gh release create "$TAG" \
+              "release-assets/index.html#tap-counter.html" \
+              "release-assets/index.self-extract.html#tap-counter.self-extract.html" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$TARGET_SHA" \
+              --title "Tap Counter $TAG" \
+              --generate-notes
+            tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha')
+            test "$tag_sha" = "$TARGET_SHA"
           fi
 
-          gh release create "$TAG" \
-            "release-assets/index.html#tap-counter.html" \
-            "release-assets/index.self-extract.html#tap-counter.self-extract.html" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$TARGET_SHA" \
-            --title "Tap Counter $TAG" \
-            --generate-notes
+          # A failed upload can leave a draft; never report it as a published release.
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish,assets |
+            jq -e --arg sha "$tag_sha" '
+              $sha != "" and .targetCommitish == $sha and .isDraft == false and .isPrerelease == false and
+              ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] |
+                index("index.html") != null and index("index.self-extract.html") != null)' >/dev/null || {
+              echo "::error::Check the tag, publication status and both HTML assets for $TAG."
+              exit 1
+            }
+          if [ "$tag_sha" != "$TARGET_SHA" ]; then
+            echo "::warning::$TAG was already published at $tag_sha. Bump the version to release $TARGET_SHA."
+          fi
