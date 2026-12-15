@@ -10,12 +10,14 @@ test('tracked distribution and root standalone match and contain the patch',()=>
  const html=read('dist/index.html');
  assert.equal(read('tap-counter.html'),html);
  const config=JSON.parse(read('app.config.json'));
- assert.equal(config.version,'1.0.4');
+ const manifest=JSON.parse(read('dist/build-manifest.json'));
+ assert.equal(manifest.version,config.version);
+ assert.equal(JSON.parse(html.match(/<script id="appConfig"[^>]*>([^<]*)<\/script>/)[1]).version,config.version);
+ assert.equal(JSON.parse(html.match(/<script id="buildManifest"[^>]*>([^<]*)<\/script>/)[1]).version,config.version);
  assert.match(html,/data-count-length/);
  assert.match(html,/storageFailed/);
  assert.match(html,/wakeRequestGeneration/);
  assert.match(html,/connect-src 'none'/);
- assert.ok(html.includes(`"version":"${config.version}"`));
 });
 
 test('tracked self-extract gzip restores the exact readable HTML',()=>{

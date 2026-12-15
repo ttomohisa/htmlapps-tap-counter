@@ -62,6 +62,17 @@ for (const [dialog, open] of [
   }
 });
 
+test('keyboard activation within Help is not mistaken for a backdrop click at (0, 0)', () => {
+  const app = boot(saved());
+  app.el('helpButton').dispatch('click');
+  const dialog = app.el('helpDialog');
+  dialog.getBoundingClientRect = () => ({ left: 20, top: 20, right: 500, bottom: 500 });
+  dialog.dispatch('click', {
+    target: app.el('helpBody'), clientX: 0, clientY: 0, detail: 0,
+  });
+  assert.equal(app.el('helpDialog').open, true);
+});
+
 test('dialog events: menu-to-confirmation cancellation preserves state through every dismissal', async () => {
   const initial = saved(), app = boot(initial);
   for (const close of [

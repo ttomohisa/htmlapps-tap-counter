@@ -6,69 +6,53 @@
 
 [日本語版 README](README.ja.md)
 
-An installation-free, single-HTML tally counter for quickly counting people, inventory, laps, repetitions, and more on a phone. Manage multiple categories at once, or open Focus mode and use most of the screen as a large tap target.
+Tap a card to count people, inventory, or laps. Track up to 12 categories, or use **Focus** to turn most of the screen into a tap target for one counter.
 
 ## 🚀 Live demo
 
 ### [Open Tap Counter on GitHub Pages](https://ttomohisa.github.io/htmlapps-tap-counter/)
 
-No installation or account is required. Counter names, values, and settings are stored in your browser and are not sent to a server by the app.
+No installation or account is required. Tap Counter keeps your counts in the browser.
 
-[![Tap Counter screenshot](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-tap-counter/)
+[![Desktop dashboard with three counters and their total](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-tap-counter/)
 
-On a phone, Focus mode turns most of the screen into a dedicated tap target for one counter.
+On a phone, **Add**, **Undo**, and **Share** sit above the counters. On narrow screens, **Undo** shows just the curved arrow.
 
-[![Tap Counter Focus mode](assets/screenshot-mobile-en.png)](https://ttomohisa.github.io/htmlapps-tap-counter/)
+[![Mobile dashboard with three counters and the Add counter tile](assets/screenshot-mobile-en.png)](https://ttomohisa.github.io/htmlapps-tap-counter/)
 
 ## Features
 
-- Create up to 12 named counters
-- Tap the large area of a counter card to increment by one
-- Focus mode dedicated to a single counter
-- Use most of the screen as a `+1` tap target in Focus mode
-- Decrement and global Undo
-- Edit counter names and current values directly from the card menu
-- Move counters up or down from the card menu; save and Undo their order
-- Undo count changes, additions, edits, resets, deletions, and other recent actions
-- Lock mode to prevent accidental changes
-- Confirmation dialogs for reset, delete, and reset-all actions
-- Always-visible total count and counter count
-- Copy a summary or use the system share sheet when supported
-- Optional vibration feedback on supported devices (off by default)
-- Optional Screen Wake Lock while using Focus mode
-- Automatic persistence with LocalStorage
-- Japanese and English UI in the same HTML
-- Responsive layouts for both desktop and phone use
-- No external libraries
-- Embedded SVG favicon
+- Count up or down, edit a name and value together, or reorder cards.
+- Check the number of counters and the total at the top of the dashboard.
+- Undo up to 40 changes across all counters, including resets and deletions.
+- Lock the controls in Focus mode to prevent accidental taps.
+- Share a text summary or copy it when native sharing is unavailable.
+- Enable vibration (off by default) or keep the screen awake in Focus on supported devices.
+- Switch between English and Japanese in the same HTML file.
 
 ## Quick start
 
 ### Use the web demo
 
-Just [open the demo](https://ttomohisa.github.io/htmlapps-tap-counter/). A default counter is ready immediately, so you can start counting with one tap.
+[Open the demo](https://ttomohisa.github.io/htmlapps-tap-counter/) and tap **Counter 1**. Use **JA** or **EN** in the header to change the language.
+
+Select **?** in the header. At the end of **How to use & notes**, expand **About this app** to see the version, MIT license, and build time (UTC).
 
 ### Use the downloaded HTML
 
-1. Download [`dist/index.html`](https://github.com/ttomohisa/htmlapps-tap-counter/blob/main/dist/index.html) from this repository.
-2. Open the HTML file in a browser.
-3. Core counting, persistence, and Focus mode can run from the local HTML file.
+1. Open [`dist/index.html`](dist/index.html) on GitHub and choose **Download raw file**. Saving the GitHub page itself will not save the app.
+2. Open the downloaded file in a browser. Counting and Focus work offline. The root [`tap-counter.html`](tap-counter.html) is the same app.
+3. To resume, reopen the same file in the same browser. Storage for local files depends on the browser. If you see a save warning, record your counts before reloading or closing the page.
 
-Vibration and Screen Wake Lock depend on browser and device support. Screen Wake Lock may require an HTTPS context.
-
-### Use the self-extracting build
-
-The build also produces `dist/index.self-extract.html`. It is a single-HTML distribution format that can restore the readable standalone version in the browser.
+The smaller [`dist/index.self-extract.html`](dist/index.self-extract.html) unpacks the same app in memory. If your browser lacks `DecompressionStream`, use `index.html` instead. See [Offline verification](VERIFY_OFFLINE.md).
 
 ## Usage
 
-1. Tap the large area of a counter card to add one.
-2. Use **Add** to create categories such as Adults, Children, or Cars.
-3. Press **Focus** on a card to open the dedicated counting view.
-4. In Focus mode, tap the large center area to count.
-5. Use **Undo** when a tap or edit was accidental.
-6. Lock the counter when needed to prevent changes while carrying the phone.
-7. Use **Share** when finished to share or copy the summary.
+1. Tap the number on a card to add one. Use **−1** to subtract one.
+2. Choose **Add**, enter a name and a starting value (default: 0), then select **Save**.
+3. Choose **Focus** on a card to count just that item. Use the back arrow to return to the dashboard.
+4. **Undo** reverses the most recent change across all counters, even in Focus.
+5. **Share** opens the system share sheet with the names, counts, and total. If sharing is unavailable or fails, the app tries to copy the summary to the clipboard. Canceling the sheet does not copy it.
 
 ### Managing counters
 
@@ -76,7 +60,7 @@ Use **Edit counter** in the upper-right card menu to change a counter’s name a
 
 Use **Move up** or **Move down** in the same menu to swap with the adjacent counter. The first counter cannot move up, and the last cannot move down. The saved order also appears in copied/shared summaries. Each move has one Undo, preserves all counts and names, and returns keyboard focus to the moved counter’s menu.
 
-The menu also offers reset and delete. Nonzero resets and deletions ask for confirmation and can be restored with Undo. Resetting a counter already at zero changes nothing and adds no Undo history.
+Use **Reset to 0** or **Delete** in that menu, or **Reset all to 0** below the cards. The app asks for confirmation before changing anything. Resetting a counter already at zero adds no Undo history.
 
 Up to 12 counters can be created. If the final remaining counter is deleted, a new empty default counter is created automatically.
 
@@ -85,14 +69,14 @@ Up to 12 counters can be created. If the final remaining counter is deleted, a n
 Focus mode hides configuration and other counters so the phone behaves more like a physical tally counter.
 
 - Tap the center area: `+1`
-- **-1**: decrement by one
+- **−1**: decrement by one
 - **Undo**: restore the previous action
-- **Lock**: temporarily disable count changes
+- **Lock**: disable counting and Undo until you unlock or leave Focus
 - Back button in the upper-left: exit Focus mode
 
-Closing Focus with the exit button or Escape returns keyboard focus to the same counter’s current Focus button, even after counting or Undo rerenders its card. If Undo removed that counter, focus returns to Add when available. A newer focused control or open modal keeps ownership.
+When you leave Focus, keyboard focus normally returns to the same card’s **Focus** button. If Undo removed that card, focus returns to **Add** instead.
 
-When supported, Screen Wake Lock can keep the display awake while Focus mode is open.
+**Keep screen awake in Focus** is on by default in Settings. It requests Screen Wake Lock on supported devices.
 
 ### Keyboard shortcuts
 
@@ -100,7 +84,7 @@ The following shortcuts are available in Focus mode.
 
 | Key | Action |
 | --- | --- |
-| `Space` / `Enter` | +1 |
+| `Space` / `Enter` | +1 when the tap area has focus, otherwise activate the focused button |
 | `-` | -1 |
 | `U` | Undo |
 | `L` | Lock / unlock |
@@ -113,15 +97,17 @@ This repository includes a workflow that builds and verifies the standalone HTML
 1. Push the repository to GitHub as `htmlapps-tap-counter`.
 2. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
 3. Push to `main`, or manually run **Deploy GitHub Pages** from the Actions tab.
-4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-tap-counter/`.
+4. After deployment, find the published URL under **Settings → Pages**.
 
 Each push to `main` runs `scripts/check-repository.ps1`, regenerates `dist/index.html` and the self-extracting build, verifies them, and then deploys the `dist` directory.
 
 ## Tags and GitHub Releases after merge
 
-Merging a pull request into `main` starts the **Publish GitHub Release** workflow. If the tag (for example, `v1.0.4`) and GitHub Release for the `app.config.json` version do not exist, the workflow builds and tests both standalone HTML variants, then creates the tag and release with both HTML files attached.
+[Publish GitHub Release](.github/workflows/release.yml) publishes only from `main` in `ttomohisa/htmlapps-tap-counter`. Each push to that branch, including a merge, starts the workflow. After the build and tests pass, the workflow creates a tag for the version in `app.config.json` and publishes `index.html` and `index.self-extract.html` if the release does not already exist. If only the tag exists, it must point to the same commit.
 
-An existing release for that version is left unchanged. Update `version` before merging a subsequent release PR. The workflow can also be rerun manually from GitHub Actions after a failure.
+Reruns check the tag, publication status, and both HTML assets. A draft or a missing asset fails the check.
+
+An existing release is not replaced. Update the version before merging a release PR. The [latest release](https://github.com/ttomohisa/htmlapps-tap-counter/releases/latest) can therefore differ from the Pages demo.
 
 ## Development and build layout
 
@@ -141,7 +127,8 @@ An existing release for that version is left unchanged. Update `version` before 
 │  └─ index.self-extract.html       # Self-extracting distribution
 └─ .github/workflows/
    ├─ build-standalone.yml          # Build validation on push / pull request
-   └─ deploy-pages.yml              # Automatic Pages deployment from main
+   ├─ deploy-pages.yml              # Automatic Pages deployment from main
+   └─ release.yml                   # Publish both HTML files for a new version
 ```
 
 On Windows, run:
@@ -180,19 +167,21 @@ CI runs these tests before building. The builder also refreshes `tap-counter.htm
 
 Tap Counter performs counting entirely in the browser.
 
-- Counter names, values, and settings are stored in LocalStorage
+- Counters, settings, and Undo history are saved to `localStorage` when available
 - No account is required
 - No analytics, advertising SDK, or telemetry
 - No server-side storage for counter data
 - Runtime network connections are blocked by the CSP `connect-src 'none'`
 - Sharing and copying happen only after an explicit user action
 
-The GitHub Pages version requires an initial request to load the HTML, but the app does not transmit your counter contents afterward.
+The hosted demo loads the HTML from GitHub Pages. The GitHub link in the desktop footer opens an external page only when selected. Neither action sends your counters.
 
 ## Limitations
 
-- Clearing LocalStorage removes saved counters.
+- Clearing site data removes saved counters and Undo history. The web demo and local files do not share storage.
 - Private browsing modes may remove stored data sooner than normal browser sessions.
+- Use one tab per page or file. If Tap Counter detects a change saved in another tab, it stops saving to avoid overwriting that change. Note your unsaved counts before reloading.
+- If the app cannot read the saved data correctly, it leaves the original record untouched. You can keep counting, but the changes will not be saved.
 - Vibration feedback is not available on every browser, OS, or device.
 - Screen Wake Lock is available only in supporting browsers and may require HTTPS.
 - Web Share and clipboard access depend on browser support and permission restrictions.
@@ -203,7 +192,7 @@ The GitHub Pages version requires an initial request to load the HTML, but the a
 
 There are no external library dependencies. The app is implemented with HTML, CSS, JavaScript, and standard browser APIs.
 
-The main optional Web APIs are LocalStorage, Web Share / Clipboard, Vibration, and Screen Wake Lock. Each capability is used progressively only when supported.
+The app uses `localStorage`, Web Share, Clipboard, Vibration, and Screen Wake Lock where available.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 
