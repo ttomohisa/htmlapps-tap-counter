@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const { boot } = require('./helpers/counter-app.cjs');
 
 const expected = {
-  ja: { language: 'EN', switchLabel: '英語に切り替え', help: 'ヘルプ', close: '閉じる', privacy: '完全ローカル処理' },
-  en: { language: 'JA', switchLabel: 'Switch to Japanese', help: 'Help', close: 'Close', privacy: 'Fully local processing' },
+  ja: { language: 'EN', switchLabel: '英語に切り替え', help: '使い方と注意事項', close: '閉じる', privacy: '完全ローカル処理' },
+  en: { language: 'JA', switchLabel: 'Switch to Japanese', help: 'How to use & notes', close: 'Close', privacy: 'Fully local processing' },
 };
 const closeButton = app => app.document.querySelectorAll('[data-close-dialog]').find(el => el.dataset.closeDialog === 'helpDialog');
 
