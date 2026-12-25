@@ -59,7 +59,7 @@ A user can create one or more named counters, increment them quickly with large 
 
 - Mobile-first from 320px upward.
 - Use the app name as the sole page heading in the header. Do not display a version badge or repeat the title above the counters. Keep the language, Settings, and Help controls accessible on both desktop and mobile.
-- Above 520px, show a short explanation, the local-processing indicator, and a footer with the version and a link to the GitHub repository. At 520px or below hide the introduction and footer, not the summary, actions, or save status.
+- Keep the short introduction above 520px. Show the version and GitHub link in the footer above 820px. Preserve the summary, actions and save status at every width.
 - The question-mark button opens “使い方と注意事項” / “How to use & notes”. End Help with an expandable “アプリ情報” / “About this app” section: app version, MIT license with full text, and build time in UTC. All remain available offline and on phones. Close with the close button, Escape, or a backdrop click.
 - Use an 8px spacing scale with 16px mobile and 24px desktop gutters, allowing safe-area insets. Counter cards have subtle borders without raised shadows. The totals are inline, not separate cards.
 - One-handed use is prioritized: primary tap target is large and increment feedback is immediate.
@@ -98,3 +98,11 @@ Core counting and Focus mode work via `file://`. Persistence depends on browser 
 - Rapid tapping does not select text or zoom the page unexpectedly.
 - Japanese and English fit at 320px without horizontal page overflow. Five-digit values fit two-column cards at 351px, and values up to −999999 fit cards and short landscape Focus views.
 - A 40-character name without spaces must not obscure the menu close button, actions, confirmation controls, or the count and Lock button in Focus.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

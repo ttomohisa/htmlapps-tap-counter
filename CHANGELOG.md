@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## 1.0.5 - 2026-12-15
 
 - Move the version out of the header. Show the version, MIT license, and UTC build time at the end of Help in Japanese and English.
